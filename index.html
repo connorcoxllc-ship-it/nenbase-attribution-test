@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Nenbase attribution test page</title>
+<script defer src="https://app.nenbase.ai/t.js" data-nb-site="nb_5858a2f72dhc4a44b923c788"></script>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#111}
+section{margin:32px 0;padding-top:16px;border-top:1px solid #ddd}
+button{padding:10px 18px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Nenbase attribution test page</h1>
+<p>Internal test page. Not a real business.</p>
+
+<section>
+<h2>1. Consent</h2>
+<p>Stands in for a site's cookie banner.</p>
+<button id="accept">Accept analytics</button>
+<span id="consent-state">No choice yet</span>
+</section>
+
+<section>
+<h2>2. Form</h2>
+<iframe
+  id="shulker-form-b9b78283-ca76-41f0-883f-172ba4b963f4"
+  src="https://app.nenbase.ai/embed/f/b9b78283-ca76-41f0-883f-172ba4b963f4"
+  style="width:100%;border:0;height:450px"
+  title="Application form"
+  loading="lazy"
+></iframe>
+<script>
+  (function () {
+    var f = document.getElementById("shulker-form-b9b78283-ca76-41f0-883f-172ba4b963f4");
+    try {
+      var u = new URL(f.src);
+      u.searchParams.set("parent", location.href);
+      var here = new URLSearchParams(location.search);
+      ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"].forEach(function (k) {
+        if (here.get(k)) u.searchParams.set(k, here.get(k));
+      });
+      f.src = u.toString();
+    } catch (e) {}
+    window.addEventListener("message", function (e) {
+      if (e.source !== f.contentWindow) return;
+      if (e.data && e.data.type === "shulker-embed-size" && typeof e.data.height === "number") {
+        f.style.height = e.data.height + "px";
+      }
+    });
+  })();
+</script>
+</section>
+
+<section>
+<h2>3. Calendar</h2>
+<iframe data-nenbase-booking="inline" src="https://app.nenbase.ai/embed/book/c36a35de-84d4-41bc-8e34-37e2071cb73d" title="Book an appointment" width="100%" height="900" style="border:0;max-width:100%;" loading="lazy" referrerpolicy="strict-origin"></iframe>
+<script src="https://app.nenbase.ai/booking-embed.js" async></script>
+</section>
+
+<script>
+  document.getElementById("accept").addEventListener("click", function () {
+    var s = document.getElementById("consent-state");
+    if (!window.NenbaseAttribution) { s.textContent = "Tracker not loaded"; return; }
+    window.NenbaseAttribution.consent({ analytics: true, advertising: false });
+    s.textContent = "Accepted";
+  });
+</script>
+</body>
+</html>
