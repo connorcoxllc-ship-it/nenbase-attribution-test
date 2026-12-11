@@ -5,7 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Nenbase attribution test page</title>
-<script defer src="https://track.test.connorcoxllc.com/nb-collect/collector-host/script?site_key=nb_hj3fpinev3f9kj85qf626ypr" data-nb-site="nb_hj3fpinev3f9kj85qf626ypr"></script>
+<script>
+  const siteKey = "nb_hj3fpinev3f9kj85qf626ypr";
+  const collectorLoader = "https://track.test.connorcoxllc.com/nb-collect/collector-host/script?site_key=" + siteKey;
+  const previewOrigin = "https://nenbase-1gdoi5yoq-nenbase-projects.vercel.app";
+  const runCandidate = new URLSearchParams(location.search).get("utm_source") === "qa_handoff_candidate_1210";
+  const tracker = document.createElement("script");
+  tracker.setAttribute("data-nb-site", siteKey);
+  tracker.src = collectorLoader;
+  if (runCandidate) {
+    const keyPrefix = "nb_attribution:" + siteKey + ":";
+    for (const storage of [localStorage, sessionStorage]) {
+      for (const key of Object.keys(storage)) {
+        if (key.startsWith(keyPrefix) && !key.endsWith(":revocations")) storage.removeItem(key);
+      }
+    }
+    for (const item of document.cookie.split(";")) {
+      const name = item.trim().split("=")[0];
+      if (name.startsWith("__Host-nb_acq_" + siteKey + "_")) {
+        document.cookie = name + "=; Path=/; Secure; SameSite=Lax; Max-Age=0";
+      }
+    }
+    tracker.src = previewOrigin + "/t.runtime.js";
+    tracker.setAttribute("data-nb-loader-src", collectorLoader);
+    tracker.setAttribute("data-nb-form-origins", previewOrigin);
+    const realFetch = window.fetch.bind(window);
+    window.fetch = async (input, options) => {
+      const response = await realFetch(input, options);
+      const url = new URL(String(input), location.href);
+      if (url.origin === "https://track.test.connorcoxllc.com" && url.pathname === "/nb-collect/attribution-collect/handoff"
+          && typeof options?.body === "string" && JSON.parse(options.body).form_id && response.ok) {
+        await new Promise(resolve => setTimeout(resolve, 2300));
+        document.documentElement.dataset.qaDelayedFormHandoff = "true";
+      }
+      return response;
+    };
+  }
+  document.head.appendChild(tracker);
+</script>
 <style>
 body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#111}
 section{margin:32px 0;padding-top:16px;border-top:1px solid #ddd}
@@ -37,6 +74,7 @@ button{padding:10px 18px;font:inherit;cursor:pointer}
     var f = document.getElementById("shulker-form-b9b78283-ca76-41f0-883f-172ba4b963f4");
     try {
       var u = new URL(f.src);
+      if (runCandidate) u = new URL(u.pathname, previewOrigin);
       u.searchParams.set("parent", location.href);
       var here = new URLSearchParams(location.search);
       ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","gclid","fbclid"].forEach(function (k) {
