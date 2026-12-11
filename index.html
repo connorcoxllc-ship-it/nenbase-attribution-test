@@ -9,11 +9,13 @@
   const siteKey = "nb_hj3fpinev3f9kj85qf626ypr";
   const collectorLoader = "https://track.test.connorcoxllc.com/nb-collect/collector-host/script?site_key=" + siteKey;
   const previewOrigin = "https://nenbase-1gdoi5yoq-nenbase-projects.vercel.app";
-  const runCandidate = new URLSearchParams(location.search).get("utm_source") === "qa_handoff_candidate_1210";
+  const qaSource = new URLSearchParams(location.search).get("utm_source");
+  const runCandidate = qaSource === "qa_handoff_candidate_1210";
+  const runLiveCheckout = qaSource === "qa_handoff_verified_1210";
   const tracker = document.createElement("script");
   tracker.setAttribute("data-nb-site", siteKey);
   tracker.src = collectorLoader;
-  if (runCandidate) {
+  if (runCandidate || runLiveCheckout) {
     const keyPrefix = "nb_attribution:" + siteKey + ":";
     for (const storage of [localStorage, sessionStorage]) {
       for (const key of Object.keys(storage)) {
@@ -26,8 +28,12 @@
         document.cookie = name + "=; Path=/; Secure; SameSite=Lax; Max-Age=0";
       }
     }
+  }
+  if (runCandidate || runLiveCheckout) {
     tracker.src = previewOrigin + "/t.runtime.js";
     tracker.setAttribute("data-nb-loader-src", collectorLoader);
+  }
+  if (runCandidate) {
     tracker.setAttribute("data-nb-form-origins", previewOrigin);
     const realFetch = window.fetch.bind(window);
     window.fetch = async (input, options) => {
